@@ -17,7 +17,6 @@
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <!-- Inter Font -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
     <style>
         body {
             background-color: #0f1115; /* 更深的背景色，接近 Bloomberg/Wind 风格 */
@@ -32,14 +31,12 @@
             border: 1px solid rgba(255, 255, 255, 0.05);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
         }
-        
         /* --- 研报级 Markdown 排版重构 --- */
         .markdown-body {
             font-size: 15px;
             line-height: 1.75;
             color: #d1d5db; /* Gray-300 */
         }
-        
         /* 标题样式 */
         .markdown-body h1, .markdown-body h2 {
             color: #f3f4f6;
@@ -58,7 +55,6 @@
             display: flex;
             align-items: center;
         }
-        /* 标题前的装饰块，替代 Emoji */
         .markdown-body h3::before {
             content: '';
             display: inline-block;
@@ -68,7 +64,6 @@
             margin-right: 10px;
             border-radius: 2px;
         }
-
         /* 重点文字 */
         .markdown-body strong {
             color: #e2e8f0; /* 更亮的白色 */
@@ -77,7 +72,6 @@
             padding: 0 4px;
             border-radius: 4px;
         }
-
         /* 列表 */
         .markdown-body ul {
             list-style-type: disc;
@@ -91,7 +85,6 @@
         .markdown-body li::marker {
             color: #4b5563;
         }
-
         /* 引用块 - 用于风险提示或核心观点 */
         .markdown-body blockquote {
             border-left: 3px solid #f59e0b; /* Amber-500 */
@@ -102,14 +95,12 @@
             font-style: normal;
             border-radius: 0 6px 6px 0;
         }
-
         /* 分割线 */
         .markdown-body hr {
             border: 0;
             border-top: 1px solid rgba(255, 255, 255, 0.1);
             margin: 3em 0;
         }
-        
         /* 滚动条 */
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
@@ -166,7 +157,7 @@
             }
 
             const stockInfo = response.data[fullCode];
-            const klineData = stockInfo.qfqday || stockInfo.day || []; 
+            const klineData = stockInfo.qfqday || stockInfo.day || [];
             const realTimeData = stockInfo.qt ? stockInfo.qt[fullCode] : []; 
 
             if (klineData.length < 1) throw new Error("暂无历史交易数据");
@@ -178,16 +169,13 @@
                 close: parseFloat(arr[2]).toFixed(2),
                 high: parseFloat(arr[3]).toFixed(2),
                 low: parseFloat(arr[4]).toFixed(2),
-                volume: parseFloat(arr[5]), // Raw volume
+                volume: parseFloat(arr[5]), 
                 changePercent: (((parseFloat(arr[2]) - parseFloat(arr[1])) / parseFloat(arr[1])) * 100).toFixed(2)
             });
 
             const days = klineData.map(formatDay);
             const recentDays = days.length >= 2 ? days.slice(-2) : days;
-            
-            // 实时行情深度解析
-            // qt 索引: 1:Name, 3:Current, 4:PrevClose, 5:Open, 6:Vol(手/股?), 30:Date, 31:Time, 33:High, 34:Low
-            // 注意：腾讯接口 Volume 单位可能是手或股，这里通常显示为原始股数，显示时需/10000或/100
+
             let realtime = {};
             if (realTimeData && realTimeData.length > 30) {
                 const current = parseFloat(realTimeData[3]);
@@ -195,8 +183,8 @@
                 const open = parseFloat(realTimeData[5]);
                 const high = parseFloat(realTimeData[33]);
                 const low = parseFloat(realTimeData[34]);
-                const volume = parseFloat(realTimeData[6]); // 股数
-                const amount = parseFloat(realTimeData[37]); // 成交额(万)
+                const volume = parseFloat(realTimeData[6]);
+                const amount = parseFloat(realTimeData[37]);
 
                 realtime = {
                     name: realTimeData[1],
@@ -207,13 +195,12 @@
                     high: high.toFixed(2),
                     low: low.toFixed(2),
                     volume: volume,
-                    amount: amount, // 万
+                    amount: amount,
                     change: (current - prevClose).toFixed(2),
                     changePercent: ((current - prevClose) / prevClose * 100).toFixed(2),
-                    amplitude: ((high - low) / prevClose * 100).toFixed(2) // 振幅
+                    amplitude: ((high - low) / prevClose * 100).toFixed(2)
                 };
             } else {
-                // 回退逻辑
                 const last = days[days.length - 1];
                 const prev = days.length > 1 ? days[days.length - 2] : last;
                 realtime = {
@@ -226,7 +213,7 @@
                     low: last.low,
                     volume: last.volume,
                     changePercent: last.changePercent,
-                    amplitude: '0.00' // 回退无法计算准确振幅
+                    amplitude: '0.00'
                 };
             }
 
@@ -235,7 +222,7 @@
                 name: realtime.name, 
                 currentPrice: realtime.currentPrice, 
                 data: recentDays,
-                realtime: realtime
+                realtime: realtime 
             };
 
         } catch (err) {
@@ -333,7 +320,7 @@
                     const day1 = analysisMarketData.data.length > 1 ? analysisMarketData.data[analysisMarketData.data.length - 2] : analysisMarketData.data[0];
                     const day2 = analysisMarketData.data[analysisMarketData.data.length - 1];
                     const rt = analysisMarketData.realtime;
-                    
+
                     const promptText = `
 你是一名资深、机构级视角的金融从业者。请基于 ${analysisMarketData.name} (${analysisMarketData.ticker}) 的真实行情数据（如下），系统分析当前市场的风险偏好水平与情绪状态，判断行情是趋势驱动还是情绪博弈；进一步识别主力资金与机构行为，评估行业上涨或下跌的核心逻辑及其持续性；在此基础上给出清晰的市场环境结论（偏多/中性/偏空）、适合的投资策略类型（防守/均衡/进攻）、可执行的仓位与操作建议，并明确指出关键的不确定因素、潜在风险信号以及在何种条件下需要止损或调整策略，最终输出面向稳健型投资者、兼顾短期与中期的投资建议。
 
@@ -348,7 +335,7 @@
 - 语言干练，专业术语使用得当。
 - 关键数字和结论加粗。
                     `;
-                    
+
                     promptMessages = [{ role: "user", content: promptText }];
                 }
 
@@ -441,8 +428,7 @@
                             <button 
                                 onClick={() => fileInputRef.current.click()}
                                 className={`px-4 py-3 rounded-lg border border-gray-700 transition-all flex items-center justify-center gap-2
-                                    ${selectedImage ? 'bg-blue-900/30 text-blue-400 border-blue-500/50' : 'bg-gray-800 hover:bg-gray-700 text-gray-400'}
-                                `}
+                                    ${selectedImage ? 'bg-blue-900/30 text-blue-400 border-blue-500/50' : 'bg-gray-800 hover:bg-gray-700 text-gray-400'}`}
                                 title="上传K线图"
                             >
                                 <Icon name="image-plus" size={20} />
@@ -454,8 +440,7 @@
                                 className={`px-6 py-3 rounded-lg font-medium transition-all flex items-center gap-2 text-sm min-w-[120px] justify-center
                                     ${loading 
                                         ? 'bg-gray-700 text-gray-500 cursor-not-allowed' 
-                                        : 'bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/20'
-                                    }`}
+                                        : 'bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/20'}`}
                             >
                                 {loading ? (
                                     <>
@@ -520,7 +505,7 @@
                                         </span>
                                     </div>
                                 </div>
-                                
+
                                 {/* Detailed Grid Stats */}
                                 {selectedImage ? (
                                     <div className="rounded-lg overflow-hidden border border-gray-700/50">
@@ -608,7 +593,7 @@
                                         <Icon name="file-text" className="text-gray-600" size={20} />
                                     </div>
                                 </div>
-                                
+
                                 {analysis ? (
                                     <div 
                                         className="markdown-body"
